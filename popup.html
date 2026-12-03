@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Board Capture</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="eyebrow">Kanban Intake</span>
+        <h1 class="title">Job Board Capture</h1>
+      </div>
+      <button
+        id="toggleSettingsBtn"
+        class="icon-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="settingsPanel"
+        title="Configure Apps Script Endpoint"
+      >
+        <span id="settingsStatusDot" class="status-dot" aria-hidden="true"></span>
+        <span>Settings</span>
+      </button>
+    </header>
+
+    <section id="settingsPanel" class="card settings-card hidden" aria-label="Extension Settings">
+      <div class="section-head">
+        <h2 class="section-title">Endpoint Configuration</h2>
+        <span class="section-note">Stored locally in Chrome</span>
+      </div>
+
+      <form id="settingsForm" class="stack-sm">
+        <label class="field">
+          <span class="field-label">Apps Script Web App URL (<code>/exec</code>)</span>
+          <input
+            id="webAppUrlInput"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            autocomplete="off"
+            required
+          >
+        </label>
+
+        <label class="field">
+          <span class="field-label">Extension Secret</span>
+          <div class="secret-row">
+            <input
+              id="extensionSecretInput"
+              type="password"
+              placeholder="EXTENSION_SECRET"
+              autocomplete="off"
+              required
+            >
+            <button id="toggleSecretVisibilityBtn" class="ghost-btn compact-btn" type="button">
+              Show
+            </button>
+          </div>
+        </label>
+
+        <div class="row-between">
+          <span id="settingsFeedback" class="feedback-text" aria-live="polite"></span>
+          <button id="saveSettingsBtn" class="primary-btn compact-btn" type="submit">
+            Save Settings
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card capture-card">
+      <div class="tab-context">
+        <div class="tab-meta">
+          <span class="meta-label">Active Tab</span>
+          <span id="activeTabUrl" class="meta-url">Reading active tab…</span>
+        </div>
+        <span id="selectionBadge" class="pill pill-muted hidden">Selection attached</span>
+      </div>
+
+      <button id="captureAnalyzeBtn" class="primary-btn full-width" type="button">
+        <span id="captureSpinner" class="spinner hidden" aria-hidden="true"></span>
+        <span id="captureBtnLabel">Capture &amp; Analyze Tab</span>
+      </button>
+    </section>
+
+    <div id="errorBanner" class="banner banner-error hidden" role="alert">
+      <div class="banner-body">
+        <strong class="banner-title">Unable to complete request</strong>
+        <p id="errorMessage" class="banner-text"></p>
+      </div>
+      <button id="dismissErrorBtn" class="ghost-btn compact-btn" type="button" aria-label="Dismiss error">
+        Dismiss
+      </button>
+    </div>
+
+    <section id="analyzingState" class="card loading-card hidden" aria-live="polite">
+      <div class="loading-row">
+        <span class="spinner spinner-dark" aria-hidden="true"></span>
+        <div>
+          <p class="loading-title">Analyzing role fit…</p>
+          <p class="loading-sub">Uploading tab screenshot &amp; extracted job text to Apps Script.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="previewSection" class="stack-md hidden" aria-label="AI Fit Preview and Record Review">
+      <div class="card analysis-card">
+        <div class="analysis-header">
+          <div class="rec-group">
+            <span class="meta-label">Recommendation</span>
+            <span id="recommendationBadge" class="rec-badge">REVIEW</span>
+          </div>
+          <div class="score-group">
+            <span class="meta-label">Match Score</span>
+            <span id="matchScoreValue" class="score-value">—</span>
+          </div>
+        </div>
+
+        <div class="score-track" aria-hidden="true">
+          <div id="matchScoreBar" class="score-fill"></div>
+        </div>
+
+        <div class="reasoning-box">
+          <span class="meta-label">AI Reasoning</span>
+          <p id="reasoningText" class="reasoning-text"></p>
+        </div>
+
+        <details id="screenshotDetails" class="screenshot-details hidden">
+          <summary>Captured screenshot &amp; selection</summary>
+          <div class="screenshot-preview-wrap">
+            <img id="screenshotThumb" class="screenshot-thumb" alt="Captured tab screenshot preview">
+            <p id="capturedSelectionMeta" class="selection-meta"></p>
+          </div>
+        </details>
+      </div>
+
+      <form id="recordForm" class="card form-card">
+        <div class="section-head">
+          <h2 class="section-title">Proposed Kanban Record</h2>
+          <span class="section-note">Review before saving</span>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">Company</span>
+            <input id="companyInput" name="company" type="text" placeholder="e.g. Acme Corp">
+          </label>
+
+          <label class="field">
+            <span class="field-label">Role</span>
+            <input id="roleInput" name="role" type="text" placeholder="e.g. Staff Frontend Engineer">
+          </label>
+
+          <label class="field">
+            <span class="field-label">Location</span>
+            <input id="locationInput" name="location" type="text" placeholder="e.g. San Francisco, CA">
+          </label>
+
+          <label class="field">
+            <span class="field-label">Work Mode</span>
+            <input
+              id="workModeInput"
+              name="workMode"
+              type="text"
+              list="workModeOptions"
+              placeholder="Remote / Hybrid / Onsite"
+            >
+            <datalist id="workModeOptions">
+              <option value="Remote"></option>
+              <option value="Hybrid"></option>
+              <option value="Onsite"></option>
+            </datalist>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Contact Email</span>
+            <input id="contactEmailInput" name="contactEmail" type="email" placeholder="recruiter@company.com">
+          </label>
+
+          <label class="field">
+            <span class="field-label">Priority</span>
+            <input
+              id="priorityInput"
+              name="priority"
+              type="text"
+              list="priorityOptions"
+              placeholder="High / Medium / Low"
+            >
+            <datalist id="priorityOptions">
+              <option value="High"></option>
+              <option value="Medium"></option>
+              <option value="Low"></option>
+            </datalist>
+          </label>
+        </div>
+
+        <div id="duplicateWarningBox" class="banner banner-warning hidden" role="status">
+          <div class="banner-body">
+            <strong class="banner-title">Potential Duplicate Detected</strong>
+            <p id="duplicateWarningText" class="banner-text">
+              A similar job posting already exists on your Kanban board. Confirm if you still want to add it.
+            </p>
+          </div>
+          <button id="saveAnywayBtn" class="warning-btn compact-btn" type="button">
+            Save Anyway
+          </button>
+        </div>
+
+        <div class="action-footer">
+          <button id="discardPreviewBtn" class="ghost-btn" type="button">
+            Discard
+          </button>
+          <button id="saveToBoardBtn" class="primary-btn" type="submit">
+            <span id="saveSpinner" class="spinner hidden" aria-hidden="true"></span>
+            <span id="saveBtnLabel">Save to Kanban Board</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="savedState" class="card saved-card hidden" aria-live="polite">
+      <div class="saved-badge">Saved</div>
+      <h2 class="saved-title">Added to Kanban Board</h2>
+      <p id="savedSummary" class="saved-summary"></p>
+      <button id="captureAnotherBtn" class="ghost-btn full-width" type="button">
+        Capture Another Posting
+      </button>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
