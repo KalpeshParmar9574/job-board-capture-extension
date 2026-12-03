@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Job Board Capture</title>
   <link rel="stylesheet" href="popup.css">
 </head>
+
 <body>
   <div class="app-shell">
     <header class="topbar">
@@ -13,14 +15,8 @@
         <span class="eyebrow">Kanban Intake</span>
         <h1 class="title">Job Board Capture</h1>
       </div>
-      <button
-        id="toggleSettingsBtn"
-        class="icon-btn"
-        type="button"
-        aria-expanded="false"
-        aria-controls="settingsPanel"
-        title="Configure Apps Script Endpoint"
-      >
+      <button id="toggleSettingsBtn" class="icon-btn" type="button" aria-expanded="false" aria-controls="settingsPanel"
+        title="Configure Apps Script Endpoint">
         <span id="settingsStatusDot" class="status-dot" aria-hidden="true"></span>
         <span>Settings</span>
       </button>
@@ -35,25 +31,14 @@
       <form id="settingsForm" class="stack-sm">
         <label class="field">
           <span class="field-label">Apps Script Web App URL (<code>/exec</code>)</span>
-          <input
-            id="webAppUrlInput"
-            type="url"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            autocomplete="off"
-            required
-          >
+          <input id="webAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            autocomplete="off" required>
         </label>
 
         <label class="field">
           <span class="field-label">Extension Secret</span>
           <div class="secret-row">
-            <input
-              id="extensionSecretInput"
-              type="password"
-              placeholder="EXTENSION_SECRET"
-              autocomplete="off"
-              required
-            >
+            <input id="extensionSecretInput" type="password" placeholder="EXTENSION_SECRET" autocomplete="off" required>
             <button id="toggleSecretVisibilityBtn" class="ghost-btn compact-btn" type="button">
               Show
             </button>
@@ -159,13 +144,8 @@
 
           <label class="field">
             <span class="field-label">Work Mode</span>
-            <input
-              id="workModeInput"
-              name="workMode"
-              type="text"
-              list="workModeOptions"
-              placeholder="Remote / Hybrid / Onsite"
-            >
+            <input id="workModeInput" name="workMode" type="text" list="workModeOptions"
+              placeholder="Remote / Hybrid / Onsite">
             <datalist id="workModeOptions">
               <option value="Remote"></option>
               <option value="Hybrid"></option>
@@ -180,13 +160,8 @@
 
           <label class="field">
             <span class="field-label">Priority</span>
-            <input
-              id="priorityInput"
-              name="priority"
-              type="text"
-              list="priorityOptions"
-              placeholder="High / Medium / Low"
-            >
+            <input id="priorityInput" name="priority" type="text" list="priorityOptions"
+              placeholder="High / Medium / Low">
             <datalist id="priorityOptions">
               <option value="High"></option>
               <option value="Medium"></option>
@@ -231,4 +206,5 @@
 
   <script src="popup.js"></script>
 </body>
+
 </html>

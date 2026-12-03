@@ -5,11 +5,9 @@
   "description": "Capture active job postings from any career page or job board, preview AI fit via Google Apps Script, and save confirmed jobs to your Kanban board.",
   "permissions": [
     "activeTab",
-    "scripting",
     "storage"
   ],
   "host_permissions": [
-    "<all_urls>"
   ],
   "background": {
     "service_worker": "background.js"
@@ -31,7 +29,6 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*.linkedin.com/*",
         "*://*.naukri.com/*",
         "*://*.indeed.com/*",
         "*://boards.greenhouse.io/*",

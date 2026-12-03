@@ -336,7 +336,7 @@ async function loadTabContext() {
 }
 
 async function init() {
-  chrome.runtime.sendMessage({ type: "CLEAR_BADGE" }).catch(() => {});
+  chrome.runtime.sendMessage({ type: "CLEAR_BADGE" }).catch(() => { });
 
   const stored = await chrome.storage.local.get([
     STORAGE_KEYS.WEB_APP_URL,

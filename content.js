@@ -593,13 +593,13 @@
     checkBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      runCheckForPost(postEl, actionBar, checkBtn).catch(() => {});
+      runCheckForPost(postEl, actionBar, checkBtn).catch(() => { });
     });
 
     addBtn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      runAddForPost(postEl, actionBar, checkBtn, addBtn).catch(() => {});
+      runAddForPost(postEl, actionBar, checkBtn, addBtn).catch(() => { });
     });
 
     slot.appendChild(checkBtn);
